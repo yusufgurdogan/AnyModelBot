@@ -401,6 +401,17 @@ describe("带 Key 的接口", () => {
     ]);
   });
 
+  it("Sofya：Bearer，query + max_results（≤20）+ search_depth: snippets；results[].title / url / content|description / published_date", () => {
+    const r = keyedRequest(cfg("sofya"), "q", 30)!;
+    expect(r.url).toBe("https://sofya.co/v1/search");
+    expect(headers(r).authorization).toBe("Bearer k-123456");
+    expect(body(r)).toEqual({ query: "q", max_results: 20, search_depth: "snippets" });
+    expect(r.parse({ results: [{ title: "S", url: "https://s/", content: "c", description: "d", published_date: "2026-01-15", fetched: false }, { title: "T", url: "https://t/", content: "", description: "d2", published_date: null }, { title: "bad", url: "ftp://x" }], credits_used: 1 })).toEqual([
+      { url: "https://s/", title: "S", snippet: "c", publishedAt: "2026-01-15" },
+      { url: "https://t/", title: "T", snippet: "d2" },
+    ]);
+  });
+
   it("SearXNG：GET <地址>/search?q=…&format=json，不用 Key；results[].url / title / content / publishedDate", () => {
     const r = keyedRequest(normalizeWebSearch({ provider: "searxng", url: "https://searx.example/sub" }), "a b", 8)!;
     expect(r.url).toBe("https://searx.example/sub/search?q=a%20b&format=json");

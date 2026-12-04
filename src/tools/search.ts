@@ -18,11 +18,11 @@ const log = logger("agent.search");
 
 // ---------- 设置 ----------
 
-export const SEARCH_PROVIDERS = ["auto", "tavily", "exa", "bocha", "zhipu", "keenable", "searxng"] as const;
+export const SEARCH_PROVIDERS = ["auto", "tavily", "exa", "bocha", "zhipu", "keenable", "sofya", "searxng"] as const;
 export type SearchProvider = (typeof SEARCH_PROVIDERS)[number];
 /** 带 Key 的接口 */
 export type KeyedProvider = Exclude<SearchProvider, "auto" | "searxng">;
-const KEYED: readonly KeyedProvider[] = ["tavily", "exa", "bocha", "zhipu", "keenable"];
+const KEYED: readonly KeyedProvider[] = ["tavily", "exa", "bocha", "zhipu", "keenable", "sofya"];
 
 /** 应用级（不分机器人）：存在 SQLite 的 kv 表，和渠道令牌一样只靠数据目录的权限保护；Key 按接口分开存，切换不丢 */
 export interface WebSearchSettings {
@@ -589,6 +589,13 @@ export function keyedRequest(s: WebSearchSettings, query: string, count: number)
         url: "https://api.keenable.ai/v1/search",
         init: json({ "x-api-key": key, "x-keenable-title": "AnyModelBot" }, { query, max_results: Math.min(count, 20) }),
         parse: (j) => list(j?.results).filter((r) => httpUrl(r?.url)).map((r) => source(r.url, str(r.title), str(r.snippet), str(r.published_at))),
+      };
+    case "sofya":
+      // 只要摘要（search_depth: "snippets"），不读网页正文：结果反正截到 SNIPPET_MAX
+      return {
+        url: "https://sofya.co/v1/search",
+        init: json({ authorization: `Bearer ${key}` }, { query, max_results: Math.min(count, 20), search_depth: "snippets" }),
+        parse: (j) => list(j?.results).filter((r) => httpUrl(r?.url)).map((r) => source(r.url, str(r.title), str(r.content) || str(r.description), str(r.published_date))),
       };
   }
 }

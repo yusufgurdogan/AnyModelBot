@@ -430,7 +430,7 @@ export default {
     webSearch: {
       name: "連線上網搜尋",
       sub: "預設免費搜尋，填寫 Key 後優先使用",
-      keys: "搜尋 網頁 search web tavily exa 博查 bocha 智譜 zhipu keenable searxng",
+      keys: "搜尋 網頁 search web tavily exa 博查 bocha 智譜 zhipu keenable sofya searxng",
       auto: "自動",
       bocha: "博查",
       zhipu: "智譜",

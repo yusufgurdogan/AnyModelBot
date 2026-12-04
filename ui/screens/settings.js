@@ -134,6 +134,7 @@ const SEARCH_OPTIONS = () => [
   ["bocha", t("settings.rows.webSearch.bocha")],
   ["zhipu", t("settings.rows.webSearch.zhipu")],
   ["keenable", "Keenable"],
+  ["sofya", "Sofya"],
   ["searxng", "SearXNG"],
 ];
 
